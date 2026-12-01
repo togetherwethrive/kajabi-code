@@ -370,16 +370,26 @@
                 const fields = {
                     contactFirstName: data.firstName,
                     contactLastName: data.lastName,
-                    contactEmail: data.email,
-                    contactPhone: data.phone
+                    // Some contacts only have an address in one of the secondary email fields
+                    contactEmail: data.email || data.homeEmail || data.workEmail || data.otherEmail,
+                    contactPhone: data.phone || data.mobile || data.home || data.work || data.other
                 };
 
                 Object.keys(fields).forEach(function(id) {
                     const input = document.getElementById(id);
-                    const value = fields[id];
-                    // .value assignment is plain text, so no XSS risk
-                    if (input && !input.value.trim() && value) {
-                        input.value = String(value).trim();
+                    const value = fields[id] ? String(fields[id]).trim() : '';
+                    if (!input) {
+                        console.warn('[Autofill] Field #' + id + ' not found on page');
+                    } else if (!value) {
+                        console.warn('[Autofill] Contact has no value for #' + id);
+                    } else if (input.value.trim()) {
+                        console.log('[Autofill] #' + id + ' already has a value, leaving it');
+                    } else {
+                        // .value assignment is plain text, so no XSS risk
+                        input.value = value;
+                        // Let any listeners (browser/Kajabi/validation) know the value changed
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
                     }
                 });
 

@@ -33,7 +33,7 @@
           }
 
           function sendTrackingData(rawPercentWatched) {
-            const percentageWatched = Math.floor(rawPercentWatched * 1);
+            const percentageWatched = Math.floor(rawPercentWatched * 100);
             if (percentageWatched > 100) return;
 
             const formData = new URLSearchParams({
@@ -54,8 +54,12 @@
               headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
               body: formData.toString(),
             })
-              .then(response => response.json())
-              .catch(() => console.warn('[Tracking] ❌ POST failed'));
+              .then(response => {
+                if (!response.ok) {
+                  console.warn(`[Tracking] ❌ POST rejected: HTTP ${response.status}`);
+                }
+              })
+              .catch(error => console.warn('[Tracking] ❌ POST failed:', error.message));
           }
 
           video.bind('play', function() {
