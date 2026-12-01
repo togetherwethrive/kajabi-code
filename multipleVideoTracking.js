@@ -33,8 +33,11 @@
           }
 
           function sendTrackingData(rawPercentWatched) {
-            const percentageWatched = Math.floor(rawPercentWatched * 100);
-            if (percentageWatched > 100) return;
+            // RapidFunnel stores a 0-1 fraction (0.5 = 50%) and multiplies by 100 itself
+            // when displaying it. Wistia's percentWatched() is already a 0-1 fraction,
+            // so send it as is: don't scale it, and don't floor it (that would send 0 until 100%).
+            if (!Number.isFinite(rawPercentWatched)) return;
+            const percentageWatched = Math.min(Math.max(rawPercentWatched, 0), 1);
 
             const formData = new URLSearchParams({
               resourceId: resourceId,
